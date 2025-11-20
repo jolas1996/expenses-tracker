@@ -1,0 +1,663 @@
+{% load static %}
+{% load humanize %}
+
+
+{% block title %}  {% endblock title %}
+
+{% block content  %}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Expense Tracker</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #4cc9f0;
+            --dark-color: #1a1a2e;
+            --light-color: #f8f9fa;
+            --success-color: #4bb543;
+            --warning-color: #f8961e;
+            --danger-color: #f94144;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        .sidebar {
+            background: linear-gradient(135deg, var(--dark-color), #16213e);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding-top: 20px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            margin: 5px 0;
+            border-radius: 5px;
+            padding: 10px 15px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        .header {
+            background-color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            font-weight: 600;
+            padding: 15px 20px;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        
+        .stat-card {
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .stat-card .value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .stat-card .label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .income-card {
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .expense-card {
+            border-left: 4px solid var(--danger-color);
+        }
+        
+        .savings-card {
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .recent-transactions .transaction {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .transaction:last-child {
+            border-bottom: none;
+        }
+        
+        .transaction .category-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+        
+        .transaction .details {
+            flex-grow: 1;
+        }
+        
+        .transaction .amount {
+            font-weight: 600;
+        }
+        
+        .income {
+            color: var(--success-color);
+        }
+        
+        .expense {
+            color: var(--danger-color);
+        }
+        
+        .budget-progress {
+            height: 8px;
+            border-radius: 4px;
+        }
+        
+        .budget-item {
+            margin-bottom: 15px;
+        }
+        
+        .budget-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .search-bar {
+            position: relative;
+            width: 300px;
+        }
+        
+        .search-bar input {
+            padding-left: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .search-bar i {
+            position: absolute;
+            left: 15px;
+            top: 10px;
+            color: #6c757d;
+        }
+        
+        .user-profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-left: 15px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            font-size: 0.7rem;
+        }
+        
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 70px;
+                overflow: hidden;
+            }
+            
+            .sidebar .nav-link span {
+                display: none;
+            }
+            
+            .sidebar .nav-link i {
+                margin-right: 0;
+                font-size: 1.2rem;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 d-md-block sidebar">
+                <div class="text-center mb-4">
+                    <h4 class="d-none d-lg-block"><i class="fas fa-wallet me-2"></i>ExpenseTrack</h4>
+                    <h4 class="d-lg-none"><i class="fas fa-wallet"></i></h4>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">
+                            <i class="fas fa-home"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/user_dashboard/">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>Userdashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-chart-pie"></i>
+                            <span>Analytics</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-wallet"></i>
+                            <span>Budgets</span>
+                            <span class="badge bg-danger notification-badge">3</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-bell"></i>
+                            <span>Notifications</span>
+                            <span class="badge bg-primary notification-badge">5</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Logout/">
+                            <i class="fas fa-running"></i>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+                <div class="position-absolute bottom-0 start-0 p-3 w-100">
+                    <div class="d-flex align-items-center text-white">
+                        <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="User" class="rounded-circle me-2" width="40">
+                        <div class="d-none d-lg-block">
+                            <div class="fw-bold">Sarah Johnson</div>
+                            <small>Premium User</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <div class="header">
+                    <h4 class="mb-0">Dashboard Overview</h4>
+                    <div class="d-flex align-items-center">
+                        <div class="search-bar me-3">
+                            <i class="fas fa-search"></i>
+                            <input type="text" class="form-control" placeholder="Search...">
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn btn-light dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-calendar-alt me-1"></i> This Month
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                <li><a class="dropdown-item" href="#">Today</a></li>
+                                <li><a class="dropdown-item" href="#">This Week</a></li>
+                                <li><a class="dropdown-item" href="#">This Month</a></li>
+                                <li><a class="dropdown-item" href="#">This Year</a></li>
+                                <li><a class="dropdown-item" href="#">Custom Range</a></li>
+                            </ul>
+                        </div>
+                        <div class="user-profile ms-3">
+                            <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="User">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Stats Cards -->
+                    <div class="col-md-4">
+                        <div class="card income-card">
+                            <div class="card-body stat-card">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <div class="label">Total Income</div>
+                                        <div class="value">₦4,250</div>
+                                        <small class="text-success"><i class="fas fa-arrow-up me-1"></i> 12% from last month</small>
+                                    </div>
+                                    <div class="bg-success bg-opacity-10 p-3 rounded">
+                                        <i class="fas fa-money-bill-wave text-success fs-4"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card expense-card">
+                        <div class="card-body stat-card">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="label">Total Expenses</div>
+                                    <div class="value">₦2,870</div>
+                                    <small class="text-danger"><i class="fas fa-arrow-down me-1"></i> 8% from last month</small>
+                                </div>
+                                <div class="bg-danger bg-opacity-10 p-3 rounded">
+                                    <i class="fas fa-shopping-cart text-danger fs-4"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card savings-card">
+                        <div class="card-body stat-card">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="label">Savings</div>
+                                    <div class="value">₦1,380</div>
+                                    <small class="text-primary"><i class="fas fa-arrow-up me-1"></i> 22% from last month</small>
+                                </div>
+                                <div class="bg-primary bg-opacity-10 p-3 rounded">
+                                    <i class="fas fa-piggy-bank text-primary fs-4"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Main Chart -->
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>Spending Overview</span>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-light dropdown-toggle" type="button" id="chartDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Monthly
+                                </button>
+                                <ul class="dropdown-menu" aria-labelledby="chartDropdown">
+                                    <li><a class="dropdown-item" href="#">Daily</a></li>
+                                    <li><a class="dropdown-item" href="#">Weekly</a></li>
+                                    <li><a class="dropdown-item" href="#">Monthly</a></li>
+                                    <li><a class="dropdown-item" href="#">Yearly</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="mainChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Budget Progress -->
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            Budget Progress
+                        </div>
+                        <div class="card-body">
+                            <div class="budget-item">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Food & Dining</span>
+                                    <span>₦320/₦500</span>
+                                </div>
+                                <div class="progress budget-progress">
+                                    <div class="progress-bar bg-warning" role="progressbar" style="width: 64%" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <div class="budget-item">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Transportation</span>
+                                    <span>₦120/₦200</span>
+                                </div>
+                                <div class="progress budget-progress">
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: 60%" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <div class="budget-item">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Entertainment</span>
+                                    <span>₦80/₦150</span>
+                                </div>
+                                <div class="progress budget-progress">
+                                    <div class="progress-bar bg-danger" role="progressbar" style="width: 53%" aria-valuenow="53" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <div class="budget-item">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Shopping</span>
+                                    <span>₦210/₦300</span>
+                                </div>
+                                <div class="progress budget-progress">
+                                    <div class="progress-bar bg-info" role="progressbar" style="width: 70%" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <div class="budget-item">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Utilities</span>
+                                    <span>₦90/₦120</span>
+                                </div>
+                                <div class="progress budget-progress">
+                                    <div class="progress-bar bg-primary" role="progressbar" style="width: 75%" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <button class="btn btn-outline-primary w-100 mt-3">View All Budgets</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Recent Transactions -->
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>Recent Transactions</span>
+                            <button class="btn btn-sm btn-primary">Add Transaction</button>
+                        </div>
+                        <div class="card-body recent-transactions">
+                            <div class="transaction">
+                                <div class="d-flex align-items-center">
+                                    <div class="category-icon bg-danger bg-opacity-10">
+                                        <i class="fas fa-utensils text-danger"></i>
+                                    </div>
+                                    <div class="details">
+                                        <div class="fw-bold">Dinner at Bistro</div>
+                                        <small class="text-muted">Today, 7:30 PM • Food & Dining</small>
+                                    </div>
+                                </div>
+                                <div class="amount expense">-₦45.20</div>
+                            </div>
+                            <div class="transaction">
+                                <div class="d-flex align-items-center">
+                                    <div class="category-icon bg-success bg-opacity-10">
+                                        <i class="fas fa-money-bill-wave text-success"></i>
+                                    </div>
+                                    <div class="details">
+                                        <div class="fw-bold">Freelance Payment</div>
+                                        <small class="text-muted">Yesterday • Income</small>
+                                    </div>
+                                </div>
+                                <div class="amount income">+₦1,200.00</div>
+                            </div>
+                            <div class="transaction">
+                                <div class="d-flex align-items-center">
+                                    <div class="category-icon bg-warning bg-opacity-10">
+                                        <i class="fas fa-gas-pump text-warning"></i>
+                                    </div>
+                                    <div class="details">
+                                        <div class="fw-bold">Gas Station</div>
+                                        <small class="text-muted">Yesterday, 5:15 PM • Transportation</small>
+                                    </div>
+                                </div>
+                                <div class="amount expense">-₦32.50</div>
+                            </div>
+                            <div class="transaction">
+                                <div class="d-flex align-items-center">
+                                    <div class="category-icon bg-info bg-opacity-10">
+                                        <i class="fas fa-shopping-bag text-info"></i>
+                                    </div>
+                                    <div class="details">
+                                        <div class="fw-bold">Grocery Store</div>
+                                        <small class="text-muted">2 days ago • Shopping</small>
+                                    </div>
+                                </div>
+                                <div class="amount expense">-₦87.35</div>
+                            </div>
+                            <div class="transaction">
+                                <div class="d-flex align-items-center">
+                                    <div class="category-icon bg-primary bg-opacity-10">
+                                        <i class="fas fa-film text-primary"></i>
+                                    </div>
+                                    <div class="details">
+                                        <div class="fw-bold">Movie Tickets</div>
+                                        <small class="text-muted">3 days ago • Entertainment</small>
+                                    </div>
+                                </div>
+                                <div class="amount expense">-₦24.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expense Categories -->
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            Expense Categories
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="color-indicator bg-danger me-2"></div>
+                                        <small>Food & Dining</small>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="color-indicator bg-warning me-2"></div>
+                                        <small>Transportation</small>
+                                    </div>
+                                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Chart Scripts -->
+    <script>
+        // Main Chart
+        const mainCtx = document.getElementById('mainChart').getContext('2d');
+        const mainChart = new Chart(mainCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [
+                    {
+                        label: 'Income',
+                        data: [3200, 3800, 4000, 3500, 4200, 3900, 4300, 4500, 4100, 4300, 4400, 4250],
+                        borderColor: '#4bb543',
+                        backgroundColor: 'rgba(75, 181, 67, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'Expenses',
+                        data: [2200, 2500, 2700, 2400, 2800, 2600, 2900, 3000, 2850, 2950, 3100, 2870],
+                        borderColor: '#f94144',
+                        backgroundColor: 'rgba(249, 65, 68, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Category Chart
+        const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+        const categoryChart = new Chart(categoryCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Food & Dining', 'Transportation', 'Shopping', 'Entertainment', 'Utilities', 'Others'],
+                datasets: [{
+                    data: [35, 18, 22, 12, 8, 5],
+                    backgroundColor: [
+                        '#f94144',
+                        '#f8961e',
+                        '#43aa8b',
+                        '#4361ee',
+                        '#4bb543',
+                        '#6c757d'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+{% endblock content %}
+
+
+

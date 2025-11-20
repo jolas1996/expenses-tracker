@@ -1,0 +1,535 @@
+{% load static %}
+{% load humanize %}
+
+
+{% block title %}  {% endblock title %}
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Expense Tracker</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #4cc9f0;
+            --dark-color: #1a1a2e;
+            --light-color: #f8f9fa;
+            --success-color: #4bb543;
+            --warning-color: #f8961e;
+            --danger-color: #f94144;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        .sidebar {
+            background: linear-gradient(135deg, var(--dark-color), #16213e);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding-top: 20px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            margin: 5px 0;
+            border-radius: 5px;
+            padding: 10px 15px;
+            transition: all 0.3s;
+        }
+        {% comment %}  {% endcomment %}
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .main-content {
+            margin-left: 300px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        .header {
+            background-color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(62, 14, 14, 0.05);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            font-weight: 600;
+            padding: 15px 20px;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        
+        .stat-card {
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .stat-card .value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .stat-card .label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .income-card {
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .expense-card {
+            border-left: 4px solid var(--danger-color);
+        }
+        
+        .savings-card {
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .recent-transactions .transaction {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .transaction:last-child {
+            border-bottom: none;
+        }
+        
+        .transaction .category-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+        
+        .transaction .details {
+            flex-grow: 1;
+        }
+        
+        .transaction .amount {
+            font-weight: 600;
+        }
+        
+        .income {
+            color: var(--success-color);
+        }
+        
+        .expense {
+            color: var(--danger-color);
+        }
+        
+        .budget-progress {
+            height: 8px;
+            border-radius: 4px;
+        }
+        
+        .budget-item {
+            margin-bottom: 15px;
+        }
+        
+        .budget-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .search-bar {
+            position: relative;
+            width: 300px;
+        }
+        
+        .search-bar input {
+            padding-left: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .search-bar i {
+            position: absolute;
+            left: 15px;
+            top: 10px;
+            color: #6c757d;
+        }
+        
+        .user-profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-left: 15px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            font-size: 0.7rem;
+        }
+        
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 70px;
+                overflow: hidden;
+            }
+            
+            .sidebar .nav-link span {
+                display: none;
+            }
+            
+            .sidebar .nav-link i {
+                margin-right: 0;
+                font-size: 1.2rem;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+            }
+        }
+    </style>
+</head>
+
+    
+<body><div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 d-md-block sidebar">
+                <div class="text-center mb-4">
+                    <h4 class="d-none d-lg-block"><i class="fas fa-wallet me-2"></i>ExpenseTrack</h4>
+                    <h4 class="d-lg-none"><i class="fas fa-wallet"></i></h4>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/user_dashboard">
+                            <i class="fas fa-home"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/view_expenses">        
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>view_expenses</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/add_expense">
+                            <i class="fas fa-calculator"></i>  
+                            <span>addexpense</span>
+                            <span class="badge bg-primary notification-badge"></span>
+                        </a>
+
+                    <li class="nav-item">
+                         <a class="nav-link" href="/add_budget">
+                            <i class="fas fa-calculator"></i>  
+                            <span>add budget</span>
+                            <span class="badge bg-primary notification-badge"></span>
+                        </a>
+
+                         <li class="nav-item">
+                        <a class="nav-link" href="/income">
+                         <i class="fas fa-money-bill-wave"></i>
+                            <span>income</span>
+                            <span class="badge bg-primary notification-badge"></span>
+                        </a>
+                    </li>
+                     
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/view_budget">
+                             <i class="fas fa-eye"></i>
+                            <span>view_budget</span>
+                            <span class="badge bg-primary notification-badge"></span>
+                        </a>
+                    </li>
+
+                        <li class="nav-item">
+                        <a class="nav-link" href="/excel">
+                            <i class="fas fa-file-excel"></i>
+                            <span>excel</span>
+                            <span class="badge bg-primary notification-badge"></span>
+                        </a>
+                    </li>
+
+                    
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout/">
+                            <i class="fas fa-running"></i> 
+                            <span>Logout</span>
+                        </a>
+                    </li>
+
+                </ul>
+                <div class="position-absolute bottom-0 start-0 p-3 w-100">
+                    <div class="d-flex align-items-center text-white">
+                        <img src="{% static 'images/jolas j.jpg' %}" alt="User" class="rounded-circle me-2" width="40">
+                        <div class="d-none d-lg-block">
+                            <div class="fw-bold">mr joseph jolas</div>
+                            <small>Premium User</smallz>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+    
+
+
+            
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <div class="header">
+                    <h4 class="mb-0">Dashboard Overview</h4>
+                    <div class="d-flex align-items-center">
+                        <div class="search-bar me-3">
+                            <i class="fas fa-search"></i>
+                            <input type="text" class="form-control" placeholder="Search...">
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn btn-light dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-calendar-alt me-1"></i> This Month
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                <li><a class="dropdown-item" href="#">Today</a></li>
+                                <li><a class="dropdown-item" href="#">This Week</a></li>
+                                <li><a class="dropdown-item" href="#">This Month</a></li>
+                                <li><a class="dropdown-item" href="#">This Year</a></li>
+                                <li><a class="dropdown-item" href="#">Custom Range</a></li>
+                            </ul>
+                        </div>
+                        <div class="user-profile ms-3">
+                           <img src="{% static 'images/jolas j.jpg' %}" alt="User" class="rounded-circle me-2" width="40">
+                        </div>
+                    </div>
+                </div>
+
+    <div class="export-container mr-4">
+        <h2 class="export-header">Export Expense Data</h2>
+        
+        <div class="export-options">
+            <button class="export-btn" onclick="printExpenses()">Print Expenses</button>
+            <button class="export-btn" onclick="exportData('excel')">Export as Excel</button>
+            <button class="export-btn" onclick="exportData('pdf')">Export as PDF</button> 
+        </div>
+
+        <!-- Main Content Area (separated from sidebar) -->
+        <div class="container mt-4">
+            <div class="export-container">
+                <h2 class="export-header">Export Expense Data</h2>
+                
+                <div class="export-options">
+                    <button class="export-btn" onclick="printExpenses()">Print Expenses</button>
+                     <button class="export-btn" onclick="exportData('excel')">Export as Excel</button>
+                    <button class="export-btn" onclick="exportData('pdf')">Export as PDF</button> 
+                </div>
+
+                <div class="export-advanced">
+                    <h3>Advanced Options</h3>
+                    <label>
+                        <input type="checkbox" id="export-with-charts"> Include summary charts in PDF
+                    </label>
+                    
+                    <div class="date-range">
+                        <label>Date range:</label>
+                        <input type="date" id="export-start-date">
+                        <span>to</span>
+                        <input type="date" id="export-end-date">
+                    </div>
+                </div>
+                
+                <!-- Sample expense data table (would be populated from your actual data) -->
+                <table id="expense-table" class="table table-bordered mt-3">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for expense in expenses %}
+                        <tr>
+                            <td>{{expense.date}}</td>
+                            <td>{{expense.category}}</td>
+                            <td>{{expense.amount|intcomma}}</td>
+                            <td>{{expense.description}}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <script>
+            // Sample expense data - replace with your actual data
+            const expenseData = [
+                { date: '2023-10-01', category: 'Food', amount: 25.50, description: 'Lunch at cafe' },
+                { date: '2023-10-02', category: 'Transport', amount: 12.00, description: 'Bus fare' },
+                { date: '2023-10-03', category: 'Entertainment', amount: 45.00, description: 'Movie tickets' },
+                { date: '2023-10-04', category: 'Utilities', amount: 120.00, description: 'Electric bill' },
+                { date: '2023-10-05', category: 'Food', amount: 18.75, description: 'Groceries' }
+            ];
+
+            // Main export function
+            function exportData(format) {
+                // Get date range if specified
+                const startDate = document.getElementById('export-start-date').value;
+                const endDate = document.getElementById('export-end-date').value;
+                
+                // Filter data by date range if specified
+                let dataToExport = expenseData;
+                if (startDate || endDate) {
+                    dataToExport = expenseData.filter(expense => {
+                        const expenseDate = new Date(expense.date);
+                        const start = startDate ? new Date(startDate) : new Date(-8640000000000000);
+                        const end = endDate ? new Date(endDate) : new Date(8640000000000000);
+                        return expenseDate >= start && expenseDate <= end;
+                    });
+                }
+
+                switch(format) {
+                    case 'csv':
+                        exportToCSV(dataToExport);
+                        break;
+                    case 'excel':
+                        exportToExcel(dataToExport);
+                        break;
+                    case 'pdf':
+                        exportToPDF(dataToExport);
+                        break;
+                    default:
+                        alert('Unsupported export format');
+                }
+            }
+
+            // CSV Export
+            function exportToCSV(data) {
+                let csvContent = "Date,Category,Amount,Description\n";
+                
+                data.forEach(expense => {
+                    csvContent += `${expense.date},${expense.category},${expense.amount},${expense.description}\n`;
+                });
+                
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                link.setAttribute('download', `expenses_${getFormattedDate()}.csv`);
+                link.click();
+            }
+
+            // Excel Export using SheetJS
+            function exportToExcel(data) {
+                // Convert data to worksheet
+                const ws = XLSX.utils.json_to_sheet(data);
+                
+                // Create workbook
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Expenses");
+                
+                // Export file
+                XLSX.writeFile(wb, `expenses_${getFormattedDate()}.xlsx`);
+            }
+
+            // PDF Export using jsPDF
+            function exportToPDF(data) {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // Add title
+                doc.setFontSize(18);
+                doc.text('Expense Report', 14, 15);
+                
+                // Add date
+                doc.setFontSize(11);
+                doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 14, 22);
+                
+                // Add table
+                doc.autoTable({
+                    head: [['Date', 'Category', 'Amount', 'Description']],
+                    body: data.map(expense => [expense.date, expense.category, `$${expense.amount}`, expense.description]),
+                    startY: 30,
+                    styles: { fontSize: 9 }
+                });
+                
+                // Check if we should include charts
+                if (document.getElementById('export-with-charts').checked) {
+                    // This is a placeholder - in a real app you would add actual charts
+                    doc.setFontSize(12);
+                    doc.text('Summary Charts', 14, doc.lastAutoTable.finalY + 15);
+                    doc.text('(Charts would appear here in a full implementation)', 14, doc.lastAutoTable.finalY + 22);
+                }
+                
+                // Save the PDF
+                doc.save(`expenses_${getFormattedDate()}.pdf`);
+            }
+
+            // Helper function to get current date for filename
+            function getFormattedDate() {
+                const d = new Date();
+                return `${d.getFullYear()}-${(d.getMonth()+1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')}`;
+            }
+        </script>
+
+        <script>
+            function printExpenses(){
+                window.print();
+            }
+        </script>
+  </html>  

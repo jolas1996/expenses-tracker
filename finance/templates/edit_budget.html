@@ -1,0 +1,158 @@
+{% load static %}
+{% load humanize %}
+
+
+{% block title %} edit budget {% endblock title %}
+
+{% block content  %}
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .budgets-container {
+        background-color: #f5f5f5;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .budgets-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .budgets-table th, .budgets-table td {
+        padding: 10px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+    .budgets-table th {
+        background-color: #f2f2f2;
+    }
+/* Edit budget Styles */
+.edit-budget-container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.edit-budget-container h2 {
+  color: #2c3e50;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.budget-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 600;
+  color: #34495e;
+}
+
+.form-control {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+.form-control:focus {
+  border-color: #3498db;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s;
+}
+
+.btn-primary {
+  background-color: #3498db;
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: #2980b9;
+}
+
+.btn-secondary {
+  background-color: #95a5a6;
+  color: white;
+}
+
+.btn-secondary:hover {
+  background-color: #7f8c8d;
+}
+
+</style>
+<!-- Edit budget Form (can be a modal or separate page) -->
+<div class="edit-budget-container">
+  <h2>Edit Budget</h2>
+  
+  <form id="editBudgetForm" action="" method="POST" class="budget-form">
+    {% csrf_token %}
+    <input type="hidden" id="editBudgetId">
+    
+    <div class="form-group">
+      <label for="editAmount">Amount (₦)</label>
+      <input type="text" name="get_id" value="{{budget.id}}">
+      <input type="number" name="amount" id="editAmount" value="{{budget.amount}}" step="0.01" min="0" required class="form-control">
+    </div>
+    
+    <div class="form-group">
+      
+      <label for="editCategory">Category</label>
+      <select id="editCategory" required name="category" class="form-control">
+        <option value="{{budget.category}}">{{budget.category}}</option>
+        <option value="Food">Food</option>
+        <option value="Transport">Transport</option>
+        <option value="Utilities">Utilities</option>
+        <!-- Additional categories -->
+      </select>
+    </div>
+    
+    {% comment %} <div class="form-group">
+      <label for="editDate">Date</label>
+      <input type="text" onclick="this.type='date'" name="date" id="editDate" value="{{budget.date}}" required class="form-control">
+    </div> {% endcomment %}
+    
+    <div class="form-group">
+      <label for="editNotes">Notes</label>
+      <textarea id="editNotes" name="description"  rows="3" class="form-control">{{budget.description}}</textarea>
+    </div>
+    
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Update Budget</button>
+      <button type="button" id="cancelEdit" class="btn btn-secondary">Cancel</button>
+    </div>
+  </form>
+</div>
+
+{% endblock content %}

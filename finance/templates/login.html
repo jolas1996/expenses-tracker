@@ -1,0 +1,111 @@
+{% extends "finance_header.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %} Login {% endblock title %}
+
+{% block content %}
+  <div class="container mt-5">
+    <div class="row justify-content-center">
+      <div class="col-md-6 col-lg-4">
+        <div class="card shadow-lg">
+          <div class="card-body p-4">
+            <h2 class="text-center mb-4 text-primary">Login</h2>
+            
+            {% if messages %}
+              {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                  {{ message }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+              {% endfor %}
+            {% endif %}
+            
+            <form action="" method="POST">
+              {% csrf_token %}
+              
+              <div class="mb-3 input-group">
+                <span class="input-group-text bg-light">
+                  <i class="fa fa-user text-primary"></i>
+                </span>
+                <input type="text" name="username" class="form-control form-control-lg" 
+                       placeholder="Enter username" required>
+              </div>
+              
+              <div class="mb-3 input-group">
+                <span class="input-group-text bg-light">
+                  <i class="fa fa-lock text-primary"></i>
+                </span>
+                <input type="password" id="get_password" name="password" 
+                       class="form-control form-control-lg" placeholder="Password" required>
+                <span class="input-group-text bg-light" id="get_eye" onclick="show_password()" 
+                      style="cursor: pointer;">
+                  <i class="fa fa-eye-slash text-primary"></i>
+                </span>
+              </div>
+              
+              <div class="d-grid gap-2 mb-3">
+                <button class="btn btn-primary btn-lg" type="submit">
+                  <i class="fa fa-sign-in me-2"></i> Login
+                </button>
+              </div>
+              
+              <div class="text-end">
+                <a href="/reset_password" class="text-decoration-none text-muted">
+                  <small>Forgot Password?</small>
+                </a>
+              </div>
+              
+               Add this if you have registration 
+              
+              <div class="text-center mt-3">
+                <small class="text-muted">Don't have an account? 
+                  <a href="/sign_up" class="text-decoration-none">Register</a>
+                </small>
+              </div>
+              
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function show_password(){
+      var get_eye = document.getElementById("get_eye").firstElementChild;
+      var get_password = document.getElementById("get_password");
+      
+      if(get_password.type === "password"){
+        get_password.type = "text";
+        get_eye.classList.replace("fa-eye-slash", "fa-eye");
+      } else {
+        get_password.type = "password";
+        get_eye.classList.replace("fa-eye", "fa-eye-slash");
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+    .card {
+      border-radius: 15px;
+      border: none;
+    }
+    .input-group-text {
+      transition: all 0.3s;
+    }
+    .input-group:focus-within .input-group-text {
+      background-color: #e9ecef;
+    }
+    .form-control {
+      transition: border 0.3s;
+    }
+    .form-control:focus {
+      box-shadow: none;
+      border-color: #86b7fe;
+    }
+  </style>
+{% endblock content %}

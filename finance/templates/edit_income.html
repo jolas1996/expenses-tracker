@@ -1,0 +1,137 @@
+{% load static %}
+{% load humanize %}
+
+
+{% block title %} income {% endblock title %}
+
+{% block content  %}
+
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .income-container {
+        background-color: #f5f5f5;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .income-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .income-table th, .income-table td {
+        padding: 10px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+    .income-table th {
+        background-color: #f2f2f2;
+    }
+/* Edit Income Styles */
+.edit-income-container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}           
+
+.edit-income-container h2 {
+  color: #2c3e50;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.income-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+.form-group input, .form-group select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+.form-group input:focus, .form-group select:focus {
+  border-color: #3498db;
+  outline: none;
+  box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+}
+.button-group {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.button-group button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.button-group .save-btn {
+  background-color: #3498db;
+  color: white;
+}
+
+.button-group .save-btn:hover {
+  background-color: #2980b9;
+}
+.button-group .cancel-btn {
+  background-color: #e74c3c;
+  color: white;
+}
+.button-group .cancel-btn:hover {
+  background-color: #c0392b;
+}
+</style>                    
+
+<div class="edit-income-container">
+    <h2>Edit Income Entry</h2>
+    <form method="POST" class="income-form">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="amount">Amount:</label>
+            <input type="number" step="0.01" id="amount" name="amount" value="{{ income.amount }}" required>
+        </div>
+        <div class="form-group">
+
+
+            <label for="source">Source:</label>
+            <input type="text" id="source" name="source" value="{{ income.source }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="date">Date:</label>
+            <input type="date" id="date" name="date" value="{{ income.date|date:'Y-m-d' }}" required>
+
+        </div>
+        <div class="button-group">
+            <button type="submit" class="save-btn">Save Changes</button>
+            <a href="{% url 'income' %}" class="cancel-btn">Cancel</a>
+        </div>
+    </form>     
+
+</div>
+
+{% endblock content %}

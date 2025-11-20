@@ -1,0 +1,217 @@
+{% load static %}
+{% load humanize %}
+
+
+{% block title %} {% endblock title %}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Expense Tracker</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+
+<style>
+
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.sidebar {
+    background: linear-gradient(135deg, #343a40 80%, #495057 100%);
+    min-height: 100vh;
+    position: fixed;
+    color: #fff;
+    box-shadow: 2px 0 8px rgba(0,0,0,0.05);
+    padding-top: 30px;
+}
+
+.sidebar .nav-link {
+    color: #fff;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    transition: background 0.2s, color 0.2s;
+}
+
+.sidebar .nav-link.active,
+.sidebar .nav-link:hover {
+    background: #495057;
+    color: #ffc107;
+}
+
+.sidebar .nav-link i {
+    margin-right: 10px;
+}
+
+.notification-badge {
+    font-size: 0.8rem;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+.category-container {
+    margin: 40px auto;
+    max-width: 600px;
+    padding: 30px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+
+.category-card {
+    background: #f1f3f4;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(52,58,64,0.07);
+    text-align: center;
+}
+
+.category-card h3 {
+    color: #343a40;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.category-card p {
+    color: #495057;
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+}
+
+.category-card a {
+    display: inline-block;
+    padding: 8px 20px;
+    background: #343a40;
+    color: #ffc107;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background 0.2s, color 0.2s;
+}
+
+.category-card a:hover {
+    background: #ffc107;
+    color: #343a40;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        min-height: auto;
+        padding-top: 10px;
+    }
+    .category-container {
+        padding: 16px;
+        margin: 20px 8px;
+    }
+}
+</style>
+
+</head>
+
+           
+<body>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 d-md-block sidebar">
+                <div class="text-center mb-4">
+                    <h4 class="d-none d-lg-block"><i class="fas fa-wallet me-2"></i>ExpenseTrack</h4>
+                    <h4 class="d-lg-none"><i class="fas fa-wallet"></i></h4>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/user_dashboard">
+                            <i class="fas fa-home"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/view_expenses">        
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>view_expenses</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/summary_expense">
+                            <i class="fas fa-chart-pie"></i>
+                            <span>summaryexpense</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/expense_categories">
+                            <i class="fas fa-wallet"></i>
+                            <span>expensecategory</span>
+                            <span class="badge bg-danger notification-badge">3</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/add_expense">
+                            <i class="fas fa-calculator"></i>  
+                            <span>addexpense</span>
+                            <span class="badge bg-primary notification-badge">5</span>
+                        </a>
+
+                         <li class="nav-item">
+                        <a class="nav-link" href="/add_budget">
+                            <i class="fas fa-calculator"></i>  
+                            <span>add budget</span>
+                            <span class="badge bg-primary notification-badge">7</span>
+                        </a>
+
+                        <li class="nav-item">
+                        <a class="nav-link" href="/excel">
+                            <i class="fas fa-file-excel"></i>
+                            <span>excel</span>
+                            <span class="badge bg-primary notification-badge">5</span>
+                        </a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout/">
+                            <i class="fas fa-running"></i> 
+                            <span>Logout</span>
+                        </a>
+                    </li>
+
+                </ul>
+                <div class="position-absolute bottom-0 start-0 p-3 w-100">
+                    <div class="d-flex align-items-center text-white">
+                        <img src="{% static 'images/jolas j.jpg' %}" alt="User" class="rounded-circle me-2" width="40">
+                        <div class="d-none d-lg-block">
+                            <div class="fw-bold">mr joseph jolas</div>
+                            <small>Premium User</smallz>
+                        </div>
+                    </div>
+                </div>
+            </div>     
+
+<div class="category-container">
+    {% if categories %}
+        <div class="category-card">
+            <h3>{{ categories.name }}</h3>
+            <p>Total Expenses: {{ total_amount|floatformat:2 }}</p>
+            <a href="{% url 'category' categories.name %}">View Category</a>
+        </div>
+    {% else %}
+        <p>No categories available.</p>
+    {% endif %}
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add any JavaScript functionality if needed
+    });
+</script>
+</div>
+<httml>

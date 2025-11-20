@@ -1,0 +1,223 @@
+{% load static %}
+{% load humanize %}
+
+
+{% block title %} edit expense {% endblock title %}
+
+{% block content  %}
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .expenses-container {
+        background-color: #f5f5f5;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .expenses-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .expenses-table th, .expenses-table td {
+        padding: 10px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+    .expenses-table th {
+        background-color: #f2f2f2;
+    }
+/* Edit Expense Styles */
+.edit-expense-container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.edit-expense-container h2 {
+  color: #2c3e50;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.expense-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 600;
+  color: #34495e;
+}
+
+.form-control {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+.form-control:focus {
+  border-color: #3498db;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s;
+}
+
+.btn-primary {
+  background-color: #3498db;
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: #2980b9;
+}
+
+.btn-secondary {
+  background-color: #95a5a6;
+  color: white;
+}
+
+.btn-secondary:hover {
+  background-color: #7f8c8d;
+}
+
+</style>
+<!-- Edit Expense Form (can be a modal or separate page) -->
+<div class="edit-expense-container">
+  <h2>Edit Expense</h2>
+  
+  <form id="editExpenseForm" action="" method="POST" class="expense-form">
+    {% csrf_token %}
+    <input type="hidden" id="editExpenseId">
+    
+    <div class="form-group">
+      <label for="editAmount">Amount (₦)</label>
+      <input type="text" name="get_id" value="{{expense.id}}">
+      <input type="number" name="amount" id="editAmount" value="{{expense.amount}}" step="0.01" min="0" required class="form-control">
+    </div>
+    
+    <div class="form-group">
+      
+      <label for="editCategory">Category</label>
+      <select id="editCategory" required name="category" class="form-control">
+        <option value="{{expense.category}}">{{expense.category}}</option>
+        <option value="Food">Food</option>
+        <option value="Transport">Transport</option>
+        <option value="Utilities">Utilities</option>
+        <!-- Additional categories -->
+      </select>
+    </div>
+    
+    {% comment %} <div class="form-group">
+      <label for="editDate">Date</label>
+      <input type="text" onclick="this.type='date'" name="date" id="editDate" value="{{expense.date}}" required class="form-control">
+    </div> {% endcomment %}
+    
+    <div class="form-group">
+      <label for="editNotes">Notes</label>
+      <textarea id="editNotes" name="description"  rows="3" class="form-control">{{expense.description}}</textarea>
+    </div>
+    
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Update Expense</button>
+      <button type="button" id="cancelEdit" class="btn btn-secondary">Cancel</button>
+    </div>
+  </form>
+</div>
+
+{% comment "" %}
+// Edit Expense Functionality
+function setupEditExpense() {
+  const editForm = document.getElementById('editExpenseForm');
+  const cancelBtn = document.getElementById('cancelEdit');
+  
+  // Load expense data into form
+  function loadExpenseData(expenseId) {
+    const expense = expenses.find(exp => exp.id === expenseId);
+    if (!expense) return;
+    
+    document.getElementById('editExpenseId').value = expense.id;
+    document.getElementById('editAmount').value = expense.amount;
+    document.getElementById('editCategory').value = expense.category;
+    document.getElementById('editDate').value = expense.date;
+    document.getElementById('editNotes').value = expense.notes || '';
+  }
+  
+  // Handle form submission
+  editForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const expenseId = document.getElementById('editExpenseId').value;
+    const updatedExpense = {
+      id: expenseId,
+      amount: parseFloat(document.getElementById('editAmount').value),
+      category: document.getElementById('editCategory').value,
+      date: document.getElementById('editDate').value,
+      notes: document.getElementById('editNotes').value
+    };
+    
+    updateExpense(expenseId, updatedExpense);
+    closeEditForm();
+  });
+  
+  // Handle cancel
+  cancelBtn.addEventListener('click', closeEditForm);
+  
+  // Update expense in storage
+  function updateExpense(id, updatedData) {
+    const index = expenses.findIndex(exp => exp.id === id);
+    if (index !== -1) {
+      expenses[index] = updatedData;
+      localStorage.setItem('expenses', JSON.stringify(expenses));
+      refreshExpenseList();
+    }
+  }
+  
+  // Close edit form (implementation depends on your UI)
+  function closeEditForm() {
+    // Example for modal: modal.style.display = 'none';
+    // Example for separate page: window.location.href = 'expenses.html';
+    editForm.reset();
+  }
+  
+  // Refresh the expense list display
+  function refreshExpenseList() {
+    // Implementation depends on your app
+  }
+}
+
+// Initialize when page loads
+document.addEventListener('DOMContentLoaded', setupEditExpense);
+{% endcomment %}
+
+{% endblock content %}

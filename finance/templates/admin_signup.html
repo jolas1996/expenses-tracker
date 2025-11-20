@@ -1,0 +1,250 @@
+{% extends 'finance_header.html' %}
+
+{% load static %}
+{% load humanize %}
+
+{% block title %} {% endblock title %}
+
+{% block content  %}
+
+
+
+<br> 
+{% block head %}
+    <style>
+        .form-group {
+            margin-bottom: 20px;
+            padding: 10px;
+            background: rgba(241, 243, 245, 0.3);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+
+        }
+        
+            
+        
+        .form-group:hover {
+            background: rgba(48, 135, 223, 0.7);
+            transform: translateY(-3px);
+        }
+        
+        label {
+            font-weight: 600;
+            color: #34495e;
+        }
+        
+        .form-control {
+            border: 2px solid #dfe6e9;
+            border-radius: 8px;
+            padding: 12px;
+            transition: all 0.3s;
+        
+        }
+        
+        .form-control:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25);
+        }
+        
+        .btn-success {
+            background-color: #2ecc71;
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            margin-top: 20px;
+            animation: pulse 2s infinite;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(46, 204, 113, 0.3);
+        }
+        
+        #my_image {
+            object-fit: cover;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        #my_image:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        #upload_file {
+            display: none;
+        }
+        
+        .photo-upload {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .photo-upload-label {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: red;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+        
+        .photo-upload:hover .photo-upload-label {
+            opacity: 1;
+            bottom: -25px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
+    {% endblock %}
+</head>
+
+    <div class="container animate__animated animate__fadeIn">
+        
+        <form action="" method="POST" class="shadow mx-auto p-4" style="width: 500px" enctype="multipart/form-data">
+            <h3 class="animate__animated animate__fadeInDown">admin_signup</h3>
+            {% csrf_token %}
+            <div class="photo-upload">
+                <div style="width: 140px; height: 140px; margin: 0 auto;" class="floating">
+                    <img src="https://via.placeholder.com/140x140" style="width: 140px; height: 140px; border: 2px solid #2ecc71" id="my_image" alt="Click to upload photo" class="animate__animated animate__zoomIn">
+                    <div class="photo-upload-label">Upload Photo</div>
+                    <input type="file" name="fileToUpload" onchange="select_image()" id="upload_file" accept="image/*">
+                </div>
+            </div>
+            
+            <div class="form-group row animate__animated animate__fadeInUp" data-aos="fade-up" data-aos-delay="500">
+                <div class="col-sm-12 col-md-3">
+                    <label for="name">Name</label>
+                </div>
+                <div class="col-sm-12 col-md-9">
+                    <input type="text" name="name" class="form-control" required />
+                </div>
+            </div> 
+
+            <div class="form-group row animate__animated animate__fadeInUp" data-aos="fade-up" data-aos-delay="600">
+                <div class="col-sm-12 col-md-3">
+                    <label for="Email">Email:</label>
+                </div>
+                <div class="col-sm-12 col-md-9">
+                    <input type="email" name="email" class="form-control" required />
+                </div>
+            </div>
+
+
+            <div class="form-group row animate__animated animate__fadeInUp" data-aos="fade-up" data-aos-delay="1000">
+                <div class="col-sm-12 col-md-3">
+                    <label for="Gender">Gender</label>
+                </div>
+                <div class="col-sm-12 col-md-9">
+                    <select name="gender" class="form-control" required>
+                        <option hidden selected disabled>Select Gender</option>
+                        <option value="Female">Female</option>
+                        <option value="Male">Male</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group row animate__animated animate__fadeInUp" data-aos="fade-up" data-aos-delay="1100">
+                <div class="col-sm-12 col-md-3">
+                    <label for="location">Location</label>
+                </div>
+                <div class="col-sm-12 col-md-9">
+                   <select name="location" class="form-control" required>
+                    <option hidden selected disabled>Select Location</option>
+                    <option value="Lagos">Lagos</option>
+                    <option value="Abuja">Abuja</option>
+                    <option value="Oyo">Oyo</option>
+                    <option value="Enugu">Enugu</option>
+                   </select>
+                </div>
+            </div>
+
+            <div class="form-group row animate__animated animate__fadeInUp" data-aos="fade-up" data-aos-delay="1200">
+                <div class="col-sm-12 col-md-3">
+                    <label for="username">Username</label>
+                </div>
+                <div class="col-sm-12 col-md-9">
+                    <input type="text" name="username" class="form-control" required />
+                </div>
+            </div> 
+
+            <div class="form-group row animate__animated animate__fadeInUp" data-aos="fade-up" data-aos-delay="1300">
+                <div class="col-sm-12 col-md-3">
+                    <label for="password">Password</label>
+                </div>
+                <div class="col-sm-12 col-md-9">
+                    <input type="password" name="password" class="form-control" required />
+                </div>
+            </div> 
+
+            <div class="text-center animate__animated animate__fadeInUp" data-aos="fade-up" data-aos-delay="1400">
+                <button type="submit" class="btn btn-success btn-lg">Submit</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function select_image(){
+            var file = document.getElementById('upload_file');
+            var my_image = document.getElementById('my_image');
+            
+            if (file.files && file.files[0]) {
+                var reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    my_image.src = e.target.result;
+                    my_image.classList.add('animate__animated', 'animate__pulse');
+                    
+                    // Remove animation classes after animation completes
+                    setTimeout(function() {
+                        my_image.classList.remove('animate__animated', 'animate__pulse');
+                    }, 1000);
+                }
+                
+                reader.readAsDataURL(file.files[0]);
+            }
+        }
+        
+        // Make the image clickable to trigger file input
+        document.getElementById('my_image').addEventListener('click', function() {
+            document.getElementById('upload_file').click();
+        });
+        
+        // Add animation to form elements as they come into view
+        document.addEventListener('DOMContentLoaded', function() {
+            const formGroups = document.querySelectorAll('.form-group');
+            
+            formGroups.forEach((group, index) => {
+                // Add delay based on index for staggered animation
+                group.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+{% endblock content %}

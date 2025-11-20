@@ -1,0 +1,811 @@
+{% load static %}
+{% load humanize %}
+
+
+{% block title %} {% endblock title %}
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Expense Tracker</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+
+<style>
+  body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+
+  .sidebar {
+    background: #343a40;
+    min-height: 100vh;
+    color: #fff;
+    padding-top: 20px;
+    position: fixed;
+  }
+
+  .sidebar .nav-link {
+    color: #adb5bd;
+    font-size: 1rem;
+    padding: 12px 20px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .sidebar .nav-link.active,
+  .sidebar .nav-link:hover {
+    background: #495057;
+    color: #fff;
+  }
+
+  .sidebar .notification-badge {
+    font-size: 0.8em;
+    margin-left: 8px;
+  }
+
+  .sidebar .fw-bold {
+    color: #fff;
+  }
+
+  .main-content {
+            margin-left: 300px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+  
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+  }
+
+  .header h4 {
+    font-weight: 600;
+  }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    background: #e9ecef;
+    border-radius: 20px;
+    padding: 4px 12px;
+  }
+
+  .search-bar input {
+    border: none;
+    background: transparent;
+    margin-left: 8px;
+    outline: none;
+    width: 120px;
+  }
+
+  .user-profile img {
+    border: 2px solid #dee2e6;
+  }
+
+  .expense-summary-container {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    padding: 32px 24px;
+    margin-top: 24px;
+  }
+
+  .summary-cards {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .summary-card {
+    background: #f1f3f6;
+    border-radius: 10px;
+    padding: 24px 18px;
+    flex: 1 1 220px;
+    min-width: 220px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.03);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .summary-card h3 {
+    font-size: 1.1em;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+
+  .summary-card .amount {
+    font-size: 1.5em;
+    font-weight: 700;
+    color: #212529;
+  }
+
+  .summary-card .period-comparison {
+    font-size: 0.95em;
+    color: #6c757d;
+    margin-top: 6px;
+  }
+
+  .category-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .category-color {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    margin-right: 6px;
+    border: 1px solid #dee2e6;
+  }
+
+  .period-selector {
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .period-selector select {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+    background: #f8f9fa;
+    font-size: 1em;
+  }
+
+  .custom-range {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .custom-range input[type="date"] {
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+    background: #fff;
+  }
+
+  .custom-range button {
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: none;
+    background: #3498db;
+    color: #fff;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .charts-section {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .chart-container {
+    background: #f1f3f6;
+    border-radius: 10px;
+    padding: 24px 18px;
+    flex: 1 1 320px;
+    min-width: 320px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.03);
+  }
+
+  .chart-container h3 {
+    font-size: 1em;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+
+  .detailed-breakdown {
+    margin-top: 24px;
+  }
+
+  .detailed-breakdown h3 {
+    font-size: 1.1em;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+
+  #categoryBreakdown {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.03);
+  }
+
+  #categoryBreakdown th, #categoryBreakdown td {
+    padding: 12px 10px;
+    text-align: left;
+    border-bottom: 1px solid #e9ecef;
+  }
+
+  #categoryBreakdown th {
+    background: #f1f3f6;
+    font-weight: 600;
+  }
+
+  #categoryBreakdown tr:last-child td {
+    border-bottom: none;
+  }
+
+  .trend-icon {
+    font-size: 1.2em;
+    color: #6c757d;
+  }
+
+  @media (max-width: 991px) {
+    .sidebar {
+      min-height: auto;
+      padding-bottom: 60px;
+    }
+    .main-content {
+      padding: 18px 8px;
+    }
+    .summary-cards, .charts-section {
+      flex-direction: column;
+      gap: 16px;
+    }
+    .chart-container, .summary-card {
+      min-width: unset;
+    }
+  }
+</style>
+</head>
+    
+<body>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 d-md-block sidebar">
+                <div class="text-center mb-4">
+                    <h4 class="d-none d-lg-block"><i class="fas fa-wallet me-2"></i>ExpenseTrack</h4>
+                    <h4 class="d-lg-none"><i class="fas fa-wallet"></i></h4>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/user_dashboard">
+                            <i class="fas fa-home"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/view_expenses">        
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>view_expenses</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/summary_expense">
+                            <i class="fas fa-chart-pie"></i>
+                            <span>summaryexpense</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/expense_categories">
+                            <i class="fas fa-wallet"></i>
+                            <span>expensecategory</span>
+                            <span class="badge bg-danger notification-badge">3</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/add_expense">
+                            <i class="fas fa-calculator"></i>  
+                            <span>addexpense</span>
+                            <span class="badge bg-primary notification-badge">5</span>
+                        </a>
+
+                    <li class="nav-item">
+                         <a class="nav-link" href="/add_budget">
+                            <i class="fas fa-calculator"></i>  
+                            <span>add budget</span>
+                            <span class="badge bg-primary notification-badge">5</span>
+                        </a>
+
+                         <li class="nav-item">
+                        <a class="nav-link" href="/income">
+                            <i class="fas fa-file-excel"></i>
+                            <span>income</span>
+                            <span class="badge bg-primary notification-badge">5</span>
+                        </a>
+                    </li>
+                     
+
+                     <li class="nav-item">
+                        <a class="nav-link" href="/outcome">
+                            <i class="fas fa-file-excel"></i>
+                            <span>outcome</span>
+                            <span class="badge bg-primary notification-badge">5</span>
+                        </a>
+                    </li>
+
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/view_budget">
+                            <i class="fas fa-file-excel"></i>
+                            <span>view_budget</span>
+                            <span class="badge bg-primary notification-badge">5</span>
+                        </a>
+                    </li>
+
+                        <li class="nav-item">
+                        <a class="nav-link" href="/excel">
+                            <i class="fas fa-file-excel"></i>
+                            <span>excel</span>
+                            <span class="badge bg-primary notification-badge">5</span>
+                        </a>
+                    </li>
+
+                    
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout/">
+                            <i class="fas fa-running"></i> 
+                            <span>Logout</span>
+                        </a>
+                    </li>
+
+                </ul>
+                <div class="position-absolute bottom-0 start-0 p-3 w-100">
+                    <div class="d-flex align-items-center text-white">
+                        <img src="{% static 'images/jolas j.jpg' %}" alt="User" class="rounded-circle me-2" width="40">
+                        <div class="d-none d-lg-block">
+                            <div class="fw-bold">mr joseph jolas</div>
+                            <small>Premium User</smallz>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+    
+            <!-- Header -->
+            <div class="header">
+                <div class="container">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h1><i class="bi bi-currency-naira"></i></h1>
+                            <p class="lead"></p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <p class="h3" id="currentDate"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <div class="header">
+                    <h4 class="mb-0">Dashboard Overview</h4>
+                    <div class="d-flex align-items-center">
+                        <div class="search-bar me-3">
+                            <i class="fas fa-search"></i>
+                            <input type="text" class="form-control" placeholder="Search...">
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn btn-light dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-calendar-alt me-1"></i> This Month
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                <li><a class="dropdown-item" href="#">Today</a></li>
+                                <li><a class="dropdown-item" href="#">This Week</a></li>
+                                <li><a class="dropdown-item" href="#">This Month</a></li>
+                                <li><a class="dropdown-item" href="#">This Year</a></li>
+                                <li><a class="dropdown-item" href="#">Custom Range</a></li>
+                            </ul>
+                        </div>
+                        <div class="user-profile ms-3">
+                           <img src="{% static 'images/jolas j.jpg' %}" alt="User" class="rounded-circle me-2" width="40">
+                        </div>
+                    </div>
+                </div>
+
+
+
+
+<div class="expense-summary-container">
+  <h2>Expense Summary</h2>
+  
+  <!-- Summary Cards -->
+  <div class="summary-cards">
+    <div class="summary-card total-expenses">
+      <h3>Total Expenses</h3>
+      <div class="amount" >{{expenses}}</div>
+      <div class="period-comparison" >{{expenses}}</div>
+    </div>
+    
+    <div class="summary-card top-category">
+      <h3>Top Category</h3>
+      <div class="category-info" id="topCategory">
+        <span class="category-color" style="background-color: #ccc"></span>
+        <span class="category-name">None</span>
+      </div>
+      <div class="amount" id="topCategoryAmount">₦{{expenses}}</div>
+    </div>
+    
+    <div class="summary-card avg-daily">
+      <h3>Avg Daily Spend</h3>
+      <div class="amount" id="avgDaily">₦3200.00</div>
+      <div class="period-comparison" id="dailyComparison"></div>
+    </div>
+  </div>
+  
+  <!-- Time Period Selector -->
+  <div class="period-selector">
+    <select id="summaryPeriod">
+      <option value="week">This Week</option>
+      <option value="month" selected>This Month</option>
+      <option value="last-month">Last Month</option>
+      <option value="quarter">This Quarter</option>
+      <option value="year">This Year</option>
+      <option value="custom">Custom Range</option>
+    </select>
+    
+    <div class="custom-range" id="customRange" style="display: none;">
+      <input type="date" id="startDate">
+      <span>to</span>
+      <input type="date" id="endDate">
+      <button id="applyCustomRange">Apply</button>
+    </div>
+  </div>
+  
+  <!-- Charts Section -->
+  <div class="charts-section">
+    <div class="chart-container">
+      <h3>Spending by Category</h3>
+      <canvas id="categoryChart"></canvas>
+    </div>
+    
+    <div class="chart-container">
+      <h3>Spending Trend</h3>
+      <canvas id="trendChart"></canvas>
+    </div>
+  </div>
+  
+  <!-- Detailed Breakdown -->
+  <div class="detailed-breakdown">
+    <h3>Category Breakdown</h3>
+    <table id="categoryBreakdown">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Amount</th>
+          <th>Percentage</th>
+          <th>Trend</th>
+        </tr>
+      </thead>
+      <tbody id="breakdownBody">
+        <!-- Will be populated by JavaScript -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Load Chart.js if not already loaded
+  if (typeof Chart === 'undefined') {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+    script.onload = initializeSummary;
+    document.head.appendChild(script);
+  } else {
+    initializeSummary();
+  }
+
+  function initializeSummary() {
+    // Sample data - replace with your actual data
+    const expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+    const categories = [
+      { id: 'food', name: 'Food', color: '#e74c3c' },
+      { id: 'transport', name: 'Transport', color: '#3498db' },
+      { id: 'utilities', name: 'Utilities', color: '#2ecc71' },
+      { id: 'entertainment', name: 'Entertainment', color: '#9b59b6' },
+      { id: 'housing', name: 'Housing', color: '#f39c12' }
+    ];
+
+    // DOM Elements
+    const periodSelect = document.getElementById('summaryPeriod');
+    const customRange = document.getElementById('customRange');
+    const startDate = document.getElementById('startDate');
+    const endDate = document.getElementById('endDate');
+    const applyCustomBtn = document.getElementById('applyCustomRange');
+    
+    // Chart instances
+    let categoryChart, trendChart;
+
+    // Initialize
+    setupEventListeners();
+    updateSummary('month');
+
+    // Event Listeners
+    function setupEventListeners() {
+      periodSelect.addEventListener('change', function() {
+        if (this.value === 'custom') {
+          customRange.style.display = 'flex';
+        } else {
+          customRange.style.display = 'none';
+          updateSummary(this.value);
+        }
+      });
+      
+      applyCustomBtn.addEventListener('click', function() {
+        if (startDate.value && endDate.value) {
+          updateSummary('custom', startDate.value, endDate.value);
+        }
+      });
+    }
+
+    // Main update function
+    function updateSummary(period, customStart, customEnd) {
+      let filteredExpenses = filterExpensesByPeriod(expenses, period, customStart, customEnd);
+      const summaryData = calculateSummaryData(filteredExpenses, categories);
+      
+      updateSummaryCards(summaryData);
+      updateCharts(summaryData);
+      updateCategoryBreakdown(summaryData);
+    }
+
+    // Filter expenses by time period
+    function filterExpensesByPeriod(expenses, period, customStart, customEnd) {
+      const now = new Date();
+      let start, end;
+      
+      switch (period) {
+        case 'week':
+          start = new Date(now.setDate(now.getDate() - now.getDay()));
+          end = new Date(now.setDate(now.getDate() - now.getDay() + 6));
+          break;
+        case 'month':
+          start = new Date(now.getFullYear(), now.getMonth(), 1);
+          end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+          break;
+        case 'last-month':
+          start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+          end = new Date(now.getFullYear(), now.getMonth(), 0);
+          break;
+        case 'quarter':
+          const quarter = Math.floor(now.getMonth() / 3);
+          start = new Date(now.getFullYear(), quarter * 3, 1);
+          end = new Date(now.getFullYear(), quarter * 3 + 3, 0);
+          break;
+        case 'year':
+          start = new Date(now.getFullYear(), 0, 1);
+          end = new Date(now.getFullYear(), 11, 31);
+          break;
+        case 'custom':
+          start = new Date(customStart);
+          end = new Date(customEnd);
+          break;
+        default:
+          start = new Date(now.getFullYear(), now.getMonth(), 1);
+          end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      }
+      
+      return expenses.filter(exp => {
+        const expDate = new Date(exp.date);
+        return expDate >= start && expDate <= end;
+      });
+    }
+
+    // Calculate summary metrics
+    function calculateSummaryData(expenses, categories) {
+      const result = {
+        total: 0,
+        byCategory: {},
+        dailyAverage: 0,
+        periodLength: 0,
+        previousPeriodComparison: null
+      };
+      
+      // Calculate totals by category
+      categories.forEach(cat => {
+        result.byCategory[cat.id] = {
+          name: cat.name,
+          color: cat.color,
+          amount: 0
+        };
+      });
+      
+      // Add uncategorized
+      result.byCategory.uncategorized = {
+        name: 'Uncategorized',
+        color: '#95a5a6',
+        amount: 0
+      };
+      
+      // Process expenses
+      expenses.forEach(exp => {
+        const categoryId = exp.categoryId || 'uncategorized';
+        const amount = exp.amount || 0;
+        
+        result.total += amount;
+        
+        if (result.byCategory[categoryId]) {
+          result.byCategory[categoryId].amount += amount;
+        } else {
+          result.byCategory[categoryId] = {
+            name: categoryId,
+            color: '#95a5a6',
+            amount: amount
+          };
+        }
+      });
+      
+      // Calculate period length in days
+      if (expenses.length > 0) {
+        const dates = expenses.map(exp => new Date(exp.date).getTime());
+        const minDate = new Date(Math.min(...dates));
+        const maxDate = new Date(Math.max(...dates));
+        result.periodLength = Math.ceil((maxDate - minDate) / (1000 * 60 * 60 * 24)) + 1;
+        result.dailyAverage = result.total / result.periodLength;
+      }
+      
+      // Find top category
+      let topCategory = null;
+      let maxAmount = 0;
+      
+      Object.values(result.byCategory).forEach(cat => {
+        if (cat.amount > maxAmount) {
+          maxAmount = cat.amount;
+          topCategory = cat;
+        }
+      });
+      
+      result.topCategory = topCategory;
+      
+      return result;
+    }
+
+    // Update summary cards
+    function updateSummaryCards(data) {
+      document.getElementById('totalExpenses').textContent = `₦${data.total.toFixed(2)}`;
+      
+      if (data.topCategory) {
+        const topCatEl = document.getElementById('topCategory');
+        topCatEl.innerHTML = `
+          <span class="category-color" style="background-color: ${data.topCategory.color}"></span>
+          <span class="category-name">${data.topCategory.name}</span>
+        `;
+        document.getElementById('topCategoryAmount').textContent = `₦${data.topCategory.amount.toFixed(2)}`;
+      }
+      
+      document.getElementById('avgDaily').textContent = `₦${data.dailyAverage.toFixed(2)}`;
+      
+      // You could add comparison logic here
+      // document.getElementById('totalComparison').innerHTML = ...
+    }
+
+    // Update charts
+    function updateCharts(data) {
+      // Prepare data for charts
+      const categoryLabels = [];
+      const categoryData = [];
+      const categoryColors = [];
+      
+      Object.values(data.byCategory).forEach(cat => {
+        if (cat.amount > 0) {
+          categoryLabels.push(cat.name);
+          categoryData.push(cat.amount);
+          categoryColors.push(cat.color);
+        }
+      });
+      
+      // Category Chart (Doughnut)
+      const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+      
+      if (categoryChart) {
+        categoryChart.destroy();
+      }
+      
+      categoryChart = new Chart(categoryCtx, {
+        type: 'doughnut',
+        data: {
+          labels: categoryLabels,
+          datasets: [{
+            data: categoryData,
+            backgroundColor: categoryColors,
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              position: 'right'
+            }
+          }
+        }
+      });
+      
+      // Trend Chart (Line) - simplified example
+      const trendCtx = document.getElementById('trendChart').getContext('2d');
+      
+      if (trendChart) {
+        trendChart.destroy();
+      }
+      
+      // This would be more sophisticated with actual date-based data
+      trendChart = new Chart(trendCtx, {
+        type: 'line',
+        data: {
+          labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+          datasets: [{
+            label: 'Weekly Spending',
+            data: [data.total * 0.3, data.total * 0.25, data.total * 0.2, data.total * 0.25],
+            borderColor: '#3498db',
+            backgroundColor: 'rgba(52, 152, 219, 0.1)',
+            fill: true,
+            tension: 0.4
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true
+            }
+          }
+        }
+      });
+    }
+
+    // Update category breakdown table
+    function updateCategoryBreakdown(data) {
+      const breakdownBody = document.getElementById('breakdownBody');
+      breakdownBody.innerHTML = '';
+      
+      // Sort categories by amount (descending)
+      const sortedCategories = Object.values(data.byCategory)
+        .filter(cat => cat.amount > 0)
+        .sort((a, b) => b.amount - a.amount);
+      
+      // Calculate percentages
+      sortedCategories.forEach(cat => {
+        const percentage = (cat.amount / data.total) * 100;
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>
+            <span class="category-color" style="background-color: ${cat.color}"></span>
+            ${cat.name}
+          </td>
+          <td>₦${cat.amount.toFixed(2)}</td>
+          <td>${percentage.toFixed(1)}%</td>
+          <td>
+            <span class="trend-icon">→</span>
+            <!-- Would show actual trend in real implementation -->
+          </td>
+        `;
+        breakdownBody.appendChild(row);
+      });
+    }
+  }
+});
+
+</script>
+
+</html>

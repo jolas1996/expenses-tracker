@@ -1,0 +1,17 @@
+asgiref==3.9.1
+certifi==2025.7.14
+charset-normalizer==3.4.2
+Django==4.2
+django-cors-headers==4.7.0
+django-resized==1.0.3
+djangorestframework==3.16.0
+idna==3.10
+mysqlclient==2.2.7
+pillow==11.3.0
+python-dateutil==2.9.0.post0
+pytz==2025.2
+requests==2.32.4
+six==1.17.0
+sqlparse==0.5.3
+tzdata==2025.2
+urllib3==2.5.0

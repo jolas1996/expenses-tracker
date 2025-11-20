@@ -1,0 +1,716 @@
+
+{% load static %}
+{% load humanize %}
+
+{% block title %} {% endblock title %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Expense Tracker</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+
+<style>
+    body {
+        background-color: #f8f9fa;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    .sidebar {
+        background: #343a40;
+        min-height: 100vh;
+        color: #fff;
+        height: 100vh
+        padding-top: 20px;
+        position: fixed;
+    }
+
+    .sidebar .nav-link {
+        color: #adb5bd;
+        font-size: 1rem;
+        padding: 12px 20px;
+        border-radius: 8px;
+        margin-bottom: 5px;
+        transition: background 0.2s, color 0.2s;
+    }
+
+    .sidebar .nav-link.active,
+    .sidebar .nav-link:hover {
+        background: #495057;
+        color: #fff;
+    }
+
+    .sidebar .notification-badge {
+        font-size: 0.8rem;
+        margin-left: 8px;
+    }
+
+    .sidebar .fw-bold {
+        color: #fff;
+    }
+
+    
+     .main-content {
+            margin-left: 300px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+     .header {
+            background-color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(62, 14, 14, 0.05);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+     }
+
+    .search-bar {
+        display: flex;
+        align-items: center;
+        background: #e9ecef;
+        border-radius: 8px;
+        padding: 4px 10px;
+    }
+
+    .search-bar input {
+        border: none;
+        background: transparent;
+        margin-left: 8px;
+        outline: none;
+        width: 120px;
+    }
+
+    .user-profile img {
+        border: 2px solid #dee2e6;
+    }
+
+    .expense-form {
+        background: #f1f3f6;
+        padding: 24px 32px;
+        border-radius: 12px;
+        margin-bottom: 32px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .expense-form h2 {
+        font-size: 1.3rem;
+        margin-bottom: 18px;
+        color: #495057;
+    }
+
+    .expense-form .form-group,
+    .expense-form div {
+        margin-bottom: 16px;
+    }
+
+    .expense-form label {
+        font-weight: 500;
+        color: #343a40;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .expense-form input,
+    .expense-form select,
+    .expense-form textarea {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        background: #fff;
+        font-size: 1rem;
+        transition: border-color 0.2s;
+    }
+
+    .expense-form input:focus,
+    .expense-form select:focus,
+    .expense-form textarea:focus {
+        border-color: #007bff;
+        outline: none;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    .form-actions button {
+        padding: 8px 20px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 500;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    #saveBtn {
+        background: #007bff;
+        color: #fff;
+    }
+
+    #saveBtn:hover {
+        background: #0056b3;
+    }
+
+    #cancelBtn {
+        background: #6c757d;
+        color: #fff;
+    }
+
+    #cancelBtn:hover {
+        background: #495057;
+    }
+
+    .expense-list {
+        background: #fff;
+        padding: 24px 32px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .expense-list h2 {
+        font-size: 1.2rem;
+        margin-bottom: 18px;
+        color: #495057;
+    }
+
+    .filters {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .filters select,
+    .filters input,
+    .filters button {
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: 1px solid #ced4da;
+        background: #f8f9fa;
+        font-size: 1rem;
+    }
+
+    #expensesTable {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+    #expensesTable th,
+    #expensesTable td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #dee2e6;
+        text-align: left;
+    }
+
+    #expensesTable th {
+        background: #f1f3f6;
+        color: #343a40;
+        font-weight: 600;
+    }
+
+    #expensesTable tfoot td {
+        font-weight: 600;
+        background: #f8f9fa;
+    }
+
+    .action-btn {
+        padding: 4px 12px;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.95rem;
+        margin-right: 6px;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .edit-btn {
+        background: #ffc107;
+        color: #343a40;
+    }
+
+    .edit-btn:hover {
+        background: #e0a800;
+    }
+
+    .delete-btn {
+        background: #dc3545;
+        color: #fff;
+    }
+
+    .delete-btn:hover {
+        background: #b02a37;
+    }
+
+    @media (max-width: 991px) {
+        .sidebar {
+            min-height: auto;
+            padding-bottom: 60px;
+        }
+        .main-content {
+            padding: 20px 10px;
+            border-radius: 0;
+        }
+        .expense-form,
+        .expense-list {
+            padding: 16px 8px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 d-md-block sidebar">
+                <div class="text-center mb-4">
+                    <h4 class="d-none d-lg-block"><i class="fas fa-wallet me-2"></i>ExpenseTrack</h4>
+                    <h4 class="d-lg-none"><i class="fas fa-wallet"></i></h4>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/user_dashboard">
+                            <i class="fas fa-home"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/view_expenses">        
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>view_expenses</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/add_expense">
+                            <i class="fas fa-calculator"></i>  
+                            <span>addexpense</span>
+                            <span class="badge bg-primary notification-badge"></span>
+                        </a>
+
+                    <li class="nav-item">
+                         <a class="nav-link" href="/add_budget">
+                            <i class="fas fa-calculator"></i>  
+                            <span>add budget</span>
+                            <span class="badge bg-primary notification-badge"></span>
+                        </a>
+
+                         <li class="nav-item">
+                        <a class="nav-link" href="/income">
+                           <i class="fas fa-money-bill-wave"></i>
+                            <span>income</span>
+                            <span class="badge bg-primary notification-badge"></span>
+                        </a>
+                    </li>
+
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/view_budget">
+                          <i class="fas fa-eye"></i>
+                            <span>view_budget</span>
+                            <span class="badge bg-primary notification-badge"></span>
+                        </a>
+                    </li>
+
+                        <li class="nav-item">
+                        <a class="nav-link" href="/excel">
+                            <i class="fas fa-file-excel"></i>
+                            <span>excel</span>
+                            <span class="badge bg-primary notification-badge"></span>
+                        </a>
+                    </li>
+
+            
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout/">
+                            <i class="fas fa-running"></i> 
+                            <span>Logout</span>
+                        </a>
+                    </li>
+
+                </ul>
+                <div class="position-absolute bottom-0 start-0 p-3 w-100">
+                    <div class="d-flex align-items-center text-white">
+                        <img src="{% static 'images/jolas j.jpg' %}" alt="User" class="rounded-circle me-2" width="40">
+                        <div class="d-none d-lg-block">
+                            <div class="fw-bold">mr joseph jolas</div>
+                            <small>Premium User</smallz>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    <div class="container">
+        <h1>Expense Tracker</h1>
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        
+        <div class="expense-form">
+            <h2 id="form-title">Add New Expense</h2>
+            <form id="" action="{% url 'add_expense' %}" method="post" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="Add_New_Expense" id="expenseId">
+                <div class="form-group">
+                    <label for="amount">Amount (₦)</label>
+                    <input type="number" id="amount" step="0.01" min="0" name="amount" required>
+                </div>
+                <div>
+                    <label for="title">Title</label>
+                    <input type="text" id="title" name="title">
+                </div>
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" required name="category">
+                        <option value="">Select a category</option>
+                        <option value="Food">Food</option>
+                        <option value="Transport">Transport</option>
+                        <option value="Utilities">Utilities</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Housing">Housing</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Education">Education</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" name="date" required>
+                </div>
+                <div class="form-group">
+                    <label for="notes">Notes</label>
+                    <textarea id="notes" name="description" rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" id="saveBtn">Save Expense</button>
+                    <button type="button" id="cancelBtn" style="display: none;">Cancel</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="expense-list">
+            <h2>Your Expenses</h2>
+            <p><strong>Total Amount:</strong> &#8358;{{ total_amount|floatformat:2|intcomma }}</p>
+            <table id="expensesTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Category</th>
+                        <th>Amount (₦)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for expense in expenses %}
+                    <tr>
+                        <td>{{ expense.date|date:"Y-m-d" }}</td>
+                        <td>{{ expense.description }}</td>
+                        <td>{{ expense.category }}</td>
+                        <td>&#8358;{{ expense.amount|floatformat:2|intcomma }}</td>
+                       <td>
+                    <a href="/edit_expense/{{ expense.id }}" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="/delete_expense/{{ expense.id}}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this expense?');">Delete</a>
+                </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5">No expenses found.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+
+{% comment "" %}
+        <div class="expense-list">
+            <h2>Your Expenses</h2>
+            <div class="filters">
+                <select id="filterCategory">
+                    <option value="">All Categories</option>
+                </select>
+                <input type="month" id="filterMonth">
+                <button id="resetFilters">Reset</button>
+            </div>
+            <table id="expensesTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Notes</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="expensesBody">
+                    <!-- Expenses will be added here dynamically -->
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2">Total</td>
+                        <td id="totalAmount">₦0.00</td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // DOM Elements
+    const expenseForm = document.getElementById('expenseForm');
+    const amountInput = document.getElementById('amount');
+    const categoryInput = document.getElementById('category');
+    const dateInput = document.getElementById('date');
+    const notesInput = document.getElementById('notes');
+    const expenseIdInput = document.getElementById('expenseId');
+    const saveBtn = document.getElementById('saveBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const expensesBody = document.getElementById('expensesBody');
+    const totalAmountCell = document.getElementById('totalAmount');
+    const filterCategory = document.getElementById('filterCategory');
+    const filterMonth = document.getElementById('filterMonth');
+    const resetFilters = document.getElementById('resetFilters');
+    const formTitle = document.getElementById('form-title');
+
+    // Initialize
+    let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+    let isEditing = false;
+    let currentEditId = null;
+
+    // Populate category filter
+    populateCategoryFilter();
+    
+    // Set default date to today
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.value = today;
+    
+    // Set default month filter to current month
+    const currentMonth = new Date().toISOString().slice(0, 7);
+    filterMonth.value = currentMonth;
+    
+    // Render expenses
+    renderExpenses();
+    updateTotal();
+
+    // Event Listeners
+    expenseForm.addEventListener('submit', handleFormSubmit);
+    cancelBtn.addEventListener('click', cancelEdit);
+    filterCategory.addEventListener('change', filterExpenses);
+    filterMonth.addEventListener('change', filterExpenses);
+    resetFilters.addEventListener('click', resetAllFilters);
+
+    // Form submit handler
+    function handleFormSubmit(e) {
+        e.preventDefault();
+        
+        const expense = { // this carries the input as a json file
+            amount: parseFloat(amountInput.value),
+            category: categoryInput.value,
+            date: dateInput.value,
+            notes: notesInput.value,
+           // location: locationInput.value,
+            id: isEditing ? currentEditId : Date.now().toString()
+        };
+        
+        if (isEditing) {
+            // Update existing expense
+            const index = expenses.findIndex(exp => exp.id === currentEditId);
+            if (index !== -1) {
+                expenses[index] = expense;
+            }
+        } else {
+            // Add new expense
+            expenses.push(expense);
+        }
+        
+        // Save to localStorage
+        localStorage.setItem('expenses', JSON.stringify(expenses));
+        
+        // Reset form and render
+        resetForm();
+        renderExpenses();
+        updateTotal();
+    }
+
+    // Render expenses to the table
+    function renderExpenses(filteredExpenses = null) {
+        const expensesToRender = filteredExpenses || expenses;
+        
+        expensesBody.innerHTML = '';
+        
+        if (expensesToRender.length === 0) {
+            expensesBody.innerHTML = '<tr><td colspan="5">No expenses found</td></tr>';
+            return;
+        }
+        
+        expensesToRender.forEach(expense => {
+            const row = document.createElement('tr');
+            
+            const formattedDate = new Date(expense.date).toLocaleDateString();
+            const formattedAmount = `$${expense.amount.toFixed(2)}`;
+            
+            row.innerHTML = `
+                <td>${formattedDate}</td>
+                <td>${expense.category}</td>
+                <td>${formattedAmount}</td>
+                <td>${expense.notes || '-'}</td>
+                <td>
+                    <button class="action-btn edit-btn" data-id="${expense.id}">Edit</button>
+                    <button class="action-btn delete-btn" data-id="${expense.id}">Delete</button>
+                </td>
+            `;
+            
+            expensesBody.appendChild(row);
+        });
+        
+        // Add event listeners to edit and delete buttons
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+            btn.addEventListener('click', () => editExpense(btn.dataset.id));
+        });
+        
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', () => deleteExpense(btn.dataset.id));
+        });
+    }
+
+    // Edit expense
+    function editExpense(id) {
+        const expense = expenses.find(exp => exp.id === id);
+        if (!expense) return;
+        
+        // Fill the form
+        amountInput.value = expense.amount;
+        categoryInput.value = expense.category;
+        dateInput.value = expense.date;
+        notesInput.value = expense.notes || '';
+        expenseIdInput.value = id;
+        
+        // Change UI for editing
+        isEditing = true;
+        currentEditId = id;
+        saveBtn.textContent = 'Update Expense';
+        cancelBtn.style.display = 'inline-block';
+        formTitle.textContent = 'Edit Expense';
+        
+        // Scroll to form
+        expenseForm.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Delete expense
+    function deleteExpense(id) {
+        if (confirm('Are you sure you want to delete this expense?')) {
+            expenses = expenses.filter(exp => exp.id !== id);
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+            
+            if (isEditing && currentEditId === id) {
+                resetForm();
+            }
+            
+            renderExpenses();
+            updateTotal();
+        }
+    }
+
+    // Cancel edit
+    function cancelEdit() {
+        resetForm();
+    }
+
+    // Reset form
+    function resetForm() {
+        expenseForm.reset();
+        expenseIdInput.value = '';
+        isEditing = false;
+        currentEditId = null;
+        saveBtn.textContent = 'Save Expense';
+        cancelBtn.style.display = 'none';
+        formTitle.textContent = 'Add New Expense';
+        dateInput.value = today;
+    }
+
+    // Update total amount
+    function updateTotal(filteredExpenses = null) {
+        const expensesToCalculate = filteredExpenses || expenses;
+        const total = expensesToCalculate.reduce((sum, exp) => sum + exp.amount, 0);
+        totalAmountCell.textContent = `$${total.toFixed(2)}`;
+    }
+
+    // Filter expenses by category and month
+    function filterExpenses() {
+        const category = filterCategory.value;
+        const month = filterMonth.value;
+        
+        let filtered = expenses;
+        
+        if (category) {
+            filtered = filtered.filter(exp => exp.category === category);
+        }
+        
+        if (month) {
+            filtered = filtered.filter(exp => exp.date.startsWith(month));
+        }
+        
+        renderExpenses(filtered);
+        updateTotal(filtered);
+    }
+
+    // Reset all filters
+    function resetAllFilters() {
+        filterCategory.value = '';
+        filterMonth.value = currentMonth;
+        renderExpenses();
+        updateTotal();
+    }
+
+    // Populate category filter dropdown
+    function populateCategoryFilter() {
+        const defaultCategories = ['Food', 'Transport', 'Utilities', 'Entertainment', 'Housing', 'Healthcare', 'Education', 'Other'];
+        
+        // Get unique categories from existing expenses
+        const expenseCategories = [...new Set(expenses.map(exp => exp.category))];
+        
+        // Combine and deduplicate
+        const allCategories = [...new Set([...defaultCategories, ...expenseCategories])];
+        
+        // Clear and repopulate
+        filterCategory.innerHTML = '<option value="">All Categories</option>';
+        
+        allCategories.forEach(category => {
+            const option = document.createElement('option');
+            option.value = category;
+            option.textContent = category;
+            filterCategory.appendChild(option);
+        });
+    }
+});
+
+</script>
+
+    <script src="script.js"></script>
+    {% endcomment %}
+</body>
+
+</html>
+
+
